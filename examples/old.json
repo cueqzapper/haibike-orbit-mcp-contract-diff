@@ -1,0 +1,41 @@
+{
+  "tools": [
+    {
+      "name": "search_orders",
+      "description": "Find orders by customer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customer": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100
+          }
+        },
+        "required": [
+          "customer"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_invoice",
+      "description": "Return one invoice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  ]
+}
