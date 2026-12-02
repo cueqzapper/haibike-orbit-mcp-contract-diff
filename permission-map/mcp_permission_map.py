@@ -12,7 +12,7 @@ import re
 import sys
 import unicodedata
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 READ, ADD, CHANGE, UNKNOWN, CONFLICT = "read", "add", "change", "unknown", "conflict"
 POWER = {READ: 0, ADD: 1, CHANGE: 2, UNKNOWN: 2, CONFLICT: 2}
 LABEL = {READ: "only reads (declared)", ADD: "adds, does not delete (declared)",
@@ -68,6 +68,7 @@ def texts(x, key=""):
 
 
 def suspicious(tool):
+    """[(where, reason, full text)]: the text is part of it, so that a changed suspicious text counts as new."""
     out = set()
     for where, text in texts(tool):
         where = where.lstrip(".")
@@ -76,9 +77,9 @@ def suspicious(tool):
         hidden = sorted({f"U+{ord(c):04X}" for c in text if unicodedata.category(c) in ("Cf", "Co")
                          or (unicodedata.category(c) == "Cc" and c not in "\n\r\t")})
         if hidden:
-            out.add((where, "invisible characters " + ", ".join(hidden[:5])))
+            out.add((where, "invisible characters " + ", ".join(hidden[:5]) + (", ..." if hidden[5:] else ""), text))
         if any(p.search(text) for p in PHRASES):
-            out.add((where, "text that reads like an instruction to the model"))
+            out.add((where, "text that reads like an instruction to the model", text))
     return sorted(out)
 
 
@@ -110,7 +111,7 @@ def rows(servers):
 
 
 def difference(old, new):
-    """Tools that are new or more powerful than before, or carry a suspicious text that was not there."""
+    """Tools that are new or more powerful than before, or carry a suspicious text that is new or was changed."""
     out = []
     for s, n, p, sus in rows(new):
         before = old.get(s, {}).get(n)
@@ -135,7 +136,7 @@ def cell(s):
 
 def table(found):
     lines = ["| Server | Tool | What it may do | Text to check |", "|---|---|---|---|"]
-    lines += ["| " + " | ".join((cell(s), cell(n), cell(w), "<br>".join(cell(f"{a}: {b}") for a, b in sus) or "-")) + " |"
+    lines += ["| " + " | ".join((cell(s), cell(n), cell(w), "<br>".join(cell(f"{a}: {b}") for a, b, _ in sus) or "-")) + " |"
               for s, n, w, sus in found]
     return "\n".join(lines)
 

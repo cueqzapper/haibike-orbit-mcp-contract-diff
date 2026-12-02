@@ -13,7 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 PROTOCOL = "2025-06-18"
 MAX_BYTES = 10_000_000
 BREAKING, REVIEW, INFO = "breaking", "review", "info"
@@ -118,7 +118,8 @@ def compare_schema(old, new, path, out, side):
         if name in op or name not in np:
             out.append((BREAKING if side == "input" else INFO, f"{path}.{name}", "became required"))
     for name in sorted(oreq - nreq):
-        if name in np:
+        # "required" needs no matching entry in "properties"; a field that vanished from them is reported above
+        if name in np or name not in op:
             out.append((INFO if side == "input" else BREAKING, f"{path}.{name}", "is no longer required"))
 
     if "items" in old and "items" in new:

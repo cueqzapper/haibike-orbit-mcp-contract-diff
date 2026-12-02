@@ -40,7 +40,7 @@ It also reports invisible characters and a few phrases that read like orders to 
 
 ## Tests
 
-`python3 -m unittest discover -s tests` (10 test methods).
+`python3 -m unittest discover -s tests` (11 test methods).
 The rules were also run on 2,769 public tool definitions from 168 servers (2026-12-02). A first version flagged
 7 texts, all harmless (for example "never pass a private key"), and 3 harmless names such as `get_post`; those cases are now tests.
 

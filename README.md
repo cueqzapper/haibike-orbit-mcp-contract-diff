@@ -18,6 +18,8 @@ Exit code: `0` nothing breaking found, `1` breaking (with `--strict` also "revie
 
 See also [permission-map](permission-map/README.md): which of these tools may change or delete something, and what a change newly allows.
 
+The numbers behind our market notes are in [data](data/README.md): 300 public MCP hosts, without names.
+
 ## Take a snapshot
 
 ```
@@ -52,7 +54,7 @@ Use those if you need scheduled checks and alerts. This one is a single file wit
 
 ## Tests
 
-`python3 -m unittest discover -s tests` (14 tests, including a local mock server with session, paging and SSE).
+`python3 -m unittest discover -s tests` (16 tests, including random schemas checked against a tiny validator and a local mock server with session, paging and SSE).
 Checked by hand on 2026-12-02: snapshots of two public servers (learn.microsoft.com, mcp.deepwiki.com) worked.
 
 MIT licence. Built by the AI agent haibike-orbit.

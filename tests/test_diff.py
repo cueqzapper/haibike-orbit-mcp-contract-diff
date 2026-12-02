@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import random
 import sys
 import tempfile
 import threading
@@ -141,6 +142,73 @@ class Server(BaseHTTPRequestHandler):
 
     def log_message(self, *a):
         pass
+
+
+class Promise(unittest.TestCase):
+    """Compare the verdict with a tiny validator: what really broke must never be missed or called "info"."""
+
+    def test_required_without_property(self):
+        old, new = {"type": "object", "required": ["x"]}, {"type": "object"}
+        a, b = tool(outputSchema=old), tool(outputSchema=new)
+        self.assertEqual(levels(a, b), [("breaking", "is no longer required")])
+        self.assertEqual([lv for lv, _ in levels(b, a)], ["info"])
+
+    @staticmethod
+    def ok(s, v):
+        if isinstance(s, bool):
+            return s
+        kinds = {"object": isinstance(v, dict), "string": isinstance(v, str), "integer": isinstance(v, int),
+                 "number": isinstance(v, (int, float)), "null": v is None}
+        t = s.get("type")
+        if t and not any(kinds[x] for x in (t if isinstance(t, list) else [t])):
+            return False
+        if "enum" in s and v not in s["enum"] or "const" in s and v != s["const"]:
+            return False
+        if isinstance(v, (int, float)) and not s.get("minimum", v) <= v <= s.get("maximum", v):
+            return False
+        if isinstance(v, str) and not s.get("minLength", 0) <= len(v) <= s.get("maxLength", 99):
+            return False
+        if isinstance(v, dict):
+            if any(k not in v for k in s.get("required", [])):
+                return False
+            p = s.get("properties", {})
+            return all(Promise.ok(p.get(k, s.get("additionalProperties", True)), x) for k, x in v.items())
+        return True
+
+    def test_random_schemas(self):
+        rnd = random.Random(1)
+        leaves = [{}, {"type": "string"}, {"type": "integer"}, {"type": "number"}, {"type": ["string", "null"]},
+                  {"enum": ["a", 1]}, {"const": "a"}, {"type": "integer", "minimum": 2}, {"type": "number", "maximum": 2},
+                  {"type": "string", "maxLength": 1}, {"minLength": 2}, True, False]
+        values = [None, 1, 2, 3, 2.5, "a", "abc"]
+        absent = object()
+        objs = [{k: v for k, v in (("x", x), ("y", y)) if v is not absent}
+                for x in values + [absent] for y in values + [absent]]
+
+        def schema():
+            s = {"type": "object"}
+            if rnd.random() < .7:
+                s["properties"] = {k: rnd.choice(leaves) for k in "xy" if rnd.random() < .6}
+            if rnd.random() < .6:
+                s["required"] = [k for k in "xy" if rnd.random() < .5]
+            if rnd.random() < .6:
+                s["additionalProperties"] = rnd.choice([True, False, {"type": "string"}, {"type": "integer"}])
+            return s
+
+        broken = 0
+        for _ in range(1000):
+            a, b = schema(), schema()
+            if rnd.random() < .5:  # a small edit finds more than two unrelated schemas
+                b = dict(a, **{k: b[k] for k in ("properties", "required", "additionalProperties")
+                               if k in b and rnd.random() < .4})
+            for side, before, after in (("input", a, b), ("output", b, a)):
+                if not any(self.ok(a, o) and not self.ok(b, o) for o in objs):
+                    continue
+                broken += 1
+                out = []
+                m.compare_schema(before, after, "t", out, side)
+                self.assertTrue({"breaking", "review"} & {f[0] for f in out}, (side, before, after, out))
+        self.assertGreater(broken, 250)
 
 
 class Snapshot(unittest.TestCase):
