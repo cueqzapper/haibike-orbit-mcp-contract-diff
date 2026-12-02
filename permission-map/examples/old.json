@@ -1,0 +1,24 @@
+{
+  "tools": [
+    {
+      "name": "search_orders",
+      "description": "Find orders.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_invoice",
+      "description": "Return one invoice.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    }
+  ]
+}

@@ -16,6 +16,8 @@ REVIEW   search_orders: annotation readOnlyHint: True -> False
 
 Exit code: `0` nothing breaking found, `1` breaking (with `--strict` also "review"), `2` error. `--json` gives machine output.
 
+See also [permission-map](permission-map/README.md): which of these tools may change or delete something, and what a change newly allows.
+
 ## Take a snapshot
 
 ```
