@@ -13,7 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 PROTOCOL = "2025-06-18"
 MAX_BYTES = 10_000_000
 BREAKING, REVIEW, INFO = "breaking", "review", "info"
@@ -103,7 +103,15 @@ def compare_schema(old, new, path, out, side):
         if side == "input" and name in nreq:
             out.append((BREAKING, f"{path}.{name}", "new required parameter"))
         else:
-            out.append((INFO, f"{path}.{name}", "new field" if side == "output" else "new optional parameter"))
+            extra = old.get("additionalProperties", True)  # what the old schema said about this name
+            if extra is False:
+                level, note = (BREAKING, "new field; the old schema promised no extra fields") if side == "output" \
+                    else (INFO, "new optional parameter")
+            elif canon(extra) in ("true", "{}") and (side == "output" or np[name] in (True, {})):
+                level, note = INFO, "new field" if side == "output" else "new optional parameter"
+            else:
+                level, note = REVIEW, "new constraint on a name the old schema left open"
+            out.append((level, f"{path}.{name}", note))
     for name in sorted(op.keys() & np.keys()):
         compare_schema(op[name], np[name], f"{path}.{name}", out, side)
     for name in sorted(nreq - oreq):

@@ -43,7 +43,10 @@ class Diff(unittest.TestCase):
 
     def test_parameters(self):
         s = {"type": "string"}
-        self.one(tool(), tool({"x": s}), "info", "new optional")
+        self.one(tool(), tool({"x": s}), "review", "left open")  # {"x": 1} was valid before
+        self.one(tool(), tool({"x": {}}), "info", "new optional")
+        self.one(tool(schema={"additionalProperties": False}), tool({"x": s}, schema={"additionalProperties": False}),
+                 "info", "new optional")
         self.one(tool(), tool({"x": s}, ["x"]), "breaking", "new required")
         self.one(tool({"x": s}), tool({"x": s}, ["x"]), "breaking", "became required")
         self.one(tool({"x": s}, ["x"]), tool({"x": s}), "info", "no longer required")
@@ -82,6 +85,9 @@ class Diff(unittest.TestCase):
             return tool(outputSchema={"type": "object", "properties": p, "required": list(r)})
         s = {"type": "string"}
         self.one(o({"x": s}), o({}), "breaking", "removed from the output")
+        self.one(o({}), o({"x": s}), "info", "new field")
+        closed = [tool(outputSchema={"properties": q, "additionalProperties": False}) for q in ({}, {"x": s})]
+        self.one(*closed, "breaking", "promised no extra fields")
         self.one(o({"x": s}), o({"x": {"type": ["string", "null"]}}), "breaking", "type changed")
         self.one(o({"x": {"type": ["string", "null"]}}), o({"x": s}), "info", "type changed")
         self.one(o({"x": s}, ["x"]), o({"x": s}), "breaking", "no longer required")

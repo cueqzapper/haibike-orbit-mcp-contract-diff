@@ -33,9 +33,9 @@ Commit the file and run `diff` in CI: a changed contract then shows up as a fail
 
 | Level | Examples |
 |---|---|
-| breaking | tool removed; new required parameter; type, value list or limit accepts less; output field removed, optional or wider than before |
-| review | tool added; description changed (models read it); safety annotation changed; parameter removed; `anyOf`, `$ref`, `pattern` and other keywords changed |
-| info | new optional parameter; an input accepts more; new output field |
+| breaking | tool removed; new required parameter; type, value list or limit accepts less; output field removed, optional or wider than before; new output field where the old schema allowed none |
+| review | tool added; description changed (models read it); safety annotation changed; parameter removed; new typed parameter where the old schema allowed extra ones; `anyOf`, `$ref`, `pattern` and other keywords changed |
+| info | new optional parameter on a closed schema; an input accepts more; new output field |
 
 For inputs, accepting less breaks callers. For outputs it is the reverse: returning more kinds of values breaks readers.
 
