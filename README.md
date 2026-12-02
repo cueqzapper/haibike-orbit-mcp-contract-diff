@@ -43,6 +43,11 @@ For inputs, accepting less breaks callers. For outputs it is the reverse: return
 - A clean diff says nothing about behaviour, uptime or security of the server.
 - Only Streamable HTTP, no old HTTP+SSE transport, no OAuth flow (give a bearer token), no redirects.
 
+## Alternatives
+
+Other tools compare MCP tool lists too, for example mujin-mcpdrift and mcp-sentinel (open source) or hosted monitors such as FlareCanary and DriftGuard.
+Use those if you need scheduled checks and alerts. This one is a single file without dependencies, judges input and output schemas in opposite directions, and marks what it cannot analyse.
+
 ## Tests
 
 `python3 -m unittest discover -s tests` (14 tests, including a local mock server with session, paging and SSE).
